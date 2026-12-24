@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v17.6: Internet radio stations, podcast feeds/episodes and station logos come from arbitrary user / directory URLs,
+     many still plain http on hosts we can't list in advance (Android's config is per domain, no per-player switch).
+     So cleartext stays allowed in general, but every API host the app talks to (and that carries API keys or tokens)
+     is HTTPS-only, and only the system's certificate authorities are trusted (no user-added CAs). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system"/>
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">api.audd.io</domain>
+        <domain includeSubdomains="false">audd.io</domain>
+        <domain includeSubdomains="false">ws.audioscrobbler.com</domain>
+        <domain includeSubdomains="false">api.jamendo.com</domain>
+        <domain includeSubdomains="false">api.audius.co</domain>
+        <domain includeSubdomains="false">lrclib.net</domain>
+        <domain includeSubdomains="false">api.lyrics.ovh</domain>
+        <domain includeSubdomains="false">api.deezer.com</domain>
+        <domain includeSubdomains="false">itunes.apple.com</domain>
+        <domain includeSubdomains="false">api.openverse.org</domain>
+        <domain includeSubdomains="false">musicbrainz.org</domain>
+        <domain includeSubdomains="false">labs.api.listenbrainz.org</domain>
+        <domain includeSubdomains="false">de1.api.radio-browser.info</domain>
+        <domain includeSubdomains="false">de2.api.radio-browser.info</domain>
+        <domain includeSubdomains="false">fi1.api.radio-browser.info</domain>
+        <!-- v26.2: the rest of the app's own services -->
+        <domain includeSubdomains="true">api.radio-browser.info</domain>
+        <domain includeSubdomains="false">api.fyyd.de</domain>
+        <domain includeSubdomains="false">gpodder.net</domain>
+    </domain-config>
+</network-security-config>

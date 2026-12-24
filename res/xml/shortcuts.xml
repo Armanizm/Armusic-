@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="shuffle" android:enabled="true" android:icon="@drawable/sc_shuffle"
+        android:shortcutShortLabel="@string/sc_shuffle">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.arman.musicplayer"
+            android:targetClass="com.arman.musicplayer.MainActivity">
+            <extra android:name="shortcut" android:value="shuffle"/>
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="favorites" android:enabled="true" android:icon="@drawable/sc_heart"
+        android:shortcutShortLabel="@string/sc_fav">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.arman.musicplayer"
+            android:targetClass="com.arman.musicplayer.MainActivity">
+            <extra android:name="shortcut" android:value="favorites"/>
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="online" android:enabled="true" android:icon="@drawable/sc_search"
+        android:shortcutShortLabel="@string/sc_online">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.arman.musicplayer"
+            android:targetClass="com.arman.musicplayer.MainActivity">
+            <extra android:name="shortcut" android:value="online"/>
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="stats" android:enabled="true" android:icon="@drawable/sc_stats"
+        android:shortcutShortLabel="@string/sc_stats">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.arman.musicplayer"
+            android:targetClass="com.arman.musicplayer.MainActivity">
+            <extra android:name="shortcut" android:value="stats"/>
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="focus" android:enabled="true" android:icon="@drawable/sc_stats"
+        android:shortcutShortLabel="@string/sc_focus">
+        <intent android:action="android.intent.action.MAIN" android:targetPackage="com.arman.musicplayer"
+            android:targetClass="com.arman.musicplayer.MainActivity">
+            <extra android:name="shortcut" android:value="focus"/>
+        </intent>
+    </shortcut>
+</shortcuts>

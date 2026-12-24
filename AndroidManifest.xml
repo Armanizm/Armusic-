@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- v16.2: package, version and SDK levels now live in build.gradle (namespace com.arman.musicplayer). -->
+    <!-- v16.4: only the audio-read permission is asked at startup; notifications when music first plays (Android 13+);
+         microphone, overlay and system-settings only when their feature is opened. ACCESS_WIFI_STATE removed (unused). -->
+    <!-- v16.8: no fixed portrait; Settings › Screen rotation picks Auto (default) or Portrait only at runtime. Rotation and
+         resizing are handled in MainActivity.onConfigurationChanged (configChanges), so the activity is not recreated. -->
+    <!-- v17.6: target 36. Cleartext http is set in res/xml/network_security_config.xml (radio/podcast hosts are arbitrary, so
+         it stays allowed in general, HTTPS-only for the API hosts). Phone auto backup skips the API-key prefs ("keys") and
+         the crash log. Predictive back: MainActivity.registerBack (same order as before). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <!-- v17.5: WRITE_SETTINGS is a special-access permission the user grants in Settings (Settings.System.canWrite is checked
+         before use), not a system-only one; lint's ProtectedPermissions check doesn't know that. -->
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions"/>
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:supportsRtl="true"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:allowBackup="true" android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
+        tools:targetApi="33">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:mimeType="audio/*"/>
+            </intent-filter>
+            <!-- v17.5: voice assistant "play X on Armusic"; handled in MainActivity.handleIntent with the Android Auto search -->
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
+        </activity>
+        <service android:name=".FloatService" android:exported="false"/>
+        <service android:name=".IdFloatService" android:exported="false" android:foregroundServiceType="microphone"/>
+        <service android:name=".IdentifyTile" android:exported="true" android:label="Identify song"
+            android:icon="@drawable/ic_mic" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
+        <service android:name=".FocusTile" android:exported="true" android:label="Focus sounds"
+            android:icon="@drawable/ic_timer" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
+        <service android:name=".GenService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+        <!-- v18.5: Media3 MediaLibraryService: playback session + Android Auto browse tree (was .AutoService). Exported for
+             Auto / Assistant / system media controls; browsing is limited to trusted callers in code (AutoCallers). -->
+        <service android:name=".PlayerService" android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService"/>
+                <action android:name="androidx.media3.session.MediaSessionService"/>
+                <action android:name="android.media.browse.MediaBrowserService"/>
+            </intent-filter>
+        </service>
+        <provider android:name=".ArtProvider" android:authorities="${applicationId}.autoart"
+            android:exported="false" android:grantUriPermissions="true"/>
+        <!-- v18.8: the problem-report file shared from Settings › Report a problem (read grant per share only) -->
+        <provider android:name=".ReportProvider" android:authorities="${applicationId}.report"
+            android:exported="false" android:grantUriPermissions="true"/>
+        <!-- v18.1: Bluetooth/car play button restarts the last song after the app was killed (Media3 resumption) -->
+        <receiver android:name="androidx.media3.session.MediaButtonReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON"/>
+            </intent-filter>
+        </receiver>
+        <service android:name=".PlayTile" android:exported="true" android:label="Armusic"
+            android:icon="@drawable/ic_play" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE"/>
+            </intent-filter>
+        </service>
+        <service android:name=".PodcastCheckJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
+        <service android:name=".ArmusicWallpaper" android:exported="true" android:label="@string/wallpaper_name"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService"/>
+            </intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/wallpaper"/>
+        </service>
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc"/>
+        <!-- v24.2: the wake-up alarm is set again after a restart or a clock change -->
+        <receiver android:name=".RadioAlarm$Boot" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".PlayerWidget" android:exported="true" android:label="Armusic">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <!-- v20.2: after an app update, give widgets placed by an old version fresh buttons right away -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+        </receiver>
+    </application>
+</manifest>

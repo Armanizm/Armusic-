@@ -1,0 +1,121 @@
+// Armusic: single-module Android project. Sources stay where they always were: src/ (Java), res/, AndroidManifest.xml.
+// Build: ./gradlew assembleRelease  -> build/outputs/apk/release/Armusic-release.apk (signed)
+plugins {
+    id 'com.android.application' version '8.5.2'
+}
+
+// Release signing: keystore.properties (gitignored; never print or commit). Must stay the original keystore.jks,
+// otherwise updates will not install over the existing app.
+def ksPropsFile = file('keystore.properties')
+def ksProps = new Properties()
+if (ksPropsFile.exists()) ksPropsFile.withInputStream { ksProps.load(it) }
+
+android {
+    namespace 'com.arman.musicplayer'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.arman.musicplayer'
+        minSdk 24
+        targetSdk 36
+        versionCode 233
+        versionName '2.8'
+        resourceConfigurations += ['en', 'fa']
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+            resources.srcDirs = ['resources']
+            baselineProfiles.srcDirs = ['baselineProfiles']   // v25.5
+        }
+        test {
+            java.srcDirs = ['test']
+        }
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(ksProps.getProperty('storeFile', 'keystore.jks'))
+            storePassword ksProps.getProperty('storePassword')
+            keyAlias ksProps.getProperty('keyAlias')
+            keyPassword ksProps.getProperty('keyPassword')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+            vcsInfo { include false }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/DEPENDENCIES', 'META-INF/*.version',
+                         'kotlin-tooling-metadata.json', 'DebugProbesKt.bin']
+        }
+    }
+
+    // No Google Play dependency/VCS metadata blocks in the APK (also avoids a protobuf clash in this toolchain).
+    dependenciesInfo {
+        includeInApk false
+        includeInBundle false
+    }
+
+    // JVM unit tests (test/): android.jar stubs return 0/null/false instead of throwing, so classes whose static
+    // setup touches Android load in tests. Only pure logic is tested; nothing here is in the APK.
+    testOptions {
+        unitTests.returnDefaultValues = true
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            maxHeapSize = '2g'
+            systemProperty 'robolectric.logging.enabled', 'false'
+            // Robolectric downloads its Android runtime once through the local Maven proxy
+            systemProperty 'http.proxyHost', '127.0.0.1'
+            systemProperty 'http.proxyPort', '3128'
+            systemProperty 'https.proxyHost', '127.0.0.1'
+            systemProperty 'https.proxyPort', '3128'
+            systemProperty 'robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2'
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// Keep the APK name stable.
+base { archivesName = 'Armusic' }
+
+dependencies {
+    def media3 = '1.11.1'
+    implementation "androidx.media3:media3-exoplayer:$media3"
+    // Internet radio: many stations (incl. Iranian ones from radio-browser) are HLS (.m3u8); MediaPlayer played those natively.
+    implementation "androidx.media3:media3-exoplayer-hls:$media3"
+    // v17.8: Media3 MediaSession (notification, lock screen, headset/Bluetooth buttons, Android Auto controls)
+    implementation "androidx.media3:media3-session:$media3"
+    implementation 'androidx.annotation:annotation:1.11.0'
+    // v25.5: installs the startup profile on sideloaded APKs too (Play does it by itself)
+    implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
+    implementation 'androidx.annotation:annotation-experimental:1.6.0'
+    testImplementation 'junit:junit:4.13.2'
+    // real org.json and an XmlPullParser for JVM tests (android.jar only has stubs); test classpath only
+    testImplementation 'org.json:json:20231013'
+    testImplementation 'net.sf.kxml:kxml2:2.3.0'
+    // v17.8: Robolectric tests (activity, back order, session, screens); JVM only, not in the APK
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.test:core:1.7.0'
+}

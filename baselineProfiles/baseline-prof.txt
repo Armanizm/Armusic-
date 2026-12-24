@@ -1,0 +1,6 @@
+# v25.5: compile the app's own code and the player core ahead of time, so first launch and scrolling don't wait on the JIT
+HSPLcom/arman/musicplayer/**->**(**)**
+Lcom/arman/musicplayer/**;
+HSPLandroidx/media3/exoplayer/**->**(**)**
+HSPLandroidx/media3/session/**->**(**)**
+HSPLandroidx/media3/common/**->**(**)**

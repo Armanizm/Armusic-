@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Armusic</string>
+    <string name="sc_shuffle">پخش تصادفی همه</string>
+    <string name="sc_fav">علاقه‌مندی‌ها</string>
+    <string name="sc_online">جستجوی آنلاین</string>
+    <string name="sc_stats">آمار شما</string>
+    <string name="sc_focus">تمرکز</string>
+    <string name="wallpaper_name">تصویر زمینهٔ متحرک Armusic</string>
+    <string name="wallpaper_desc">کالیدوسکوپ یا تنفس، همراه با موسیقی شما</string>
+    <string name="w_open">باز کردن Armusic</string>
+    <string name="w_resume">برای ادامه، پخش را بزن</string>
+    <string name="w_prev">قبلی</string>
+    <string name="w_play">پخش</string>
+    <string name="w_next">بعدی</string>
+</resources>
