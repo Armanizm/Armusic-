@@ -603,6 +603,12 @@ final class SettingsScreen {
         at.setPadding(0, kit.dp(6), 0, 0);
         at.setLineSpacing(0, 1.2f);
         ab.addView(at);
+        // v2.9: in-app update from GitHub
+        TextView upd = kit.pill("Check for updates", true);
+        upd.setOnClickListener(v -> Updater.manualCheck(ma));
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ulp.topMargin = kit.dp(12);
+        ab.addView(upd, ulp);
         S.arrange();   // v20.3: every item onto its page and card (SettingsLayout)
         S.reset();
         return f;

@@ -3,3 +3,7 @@ build/
 .gradle/
 local.properties
 keystore.jks
+*.jks
+*.keystore
+*.apk
+!apk/*.apk

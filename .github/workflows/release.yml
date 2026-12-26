@@ -1,0 +1,93 @@
+# Builds the official signed Armusic APK and attaches it to the GitHub Release.
+# Runs when a tag like v3.8 is pushed, or by hand (Actions → Release APK → Run workflow).
+# Needs 4 repository secrets (Settings → Secrets and variables → Actions):
+#   KEYSTORE_BASE64   the release .jks, base64-encoded
+#   STORE_PASSWORD    keystore password
+#   KEY_ALIAS         key alias
+#   KEY_PASSWORD      key password
+# The key never enters the repository; the build refuses to publish an APK
+# whose certificate is not the official one (so installed copies always update in place).
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to attach the APK to (e.g. v2.9)'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  OFFICIAL_CERT_SHA256: a712fa86faa6fd6637d59d0d13ff4ef67678c70819c4863e9bd381c065348c98
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Android SDK packages
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" > /dev/null
+
+      - name: Signing key from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ]; then
+            echo "::notice::Signing secrets are not set; skipping the build (an APK with another key could not update the installed app)."
+            echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore.jks
+          {
+            echo "storeFile=keystore.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+
+      - name: Build release APK
+        if: env.SKIP != '1'
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Verify official signature
+        if: env.SKIP != '1'
+        run: |
+          APK=$(ls build/outputs/apk/release/*.apk | head -1)
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          SHA=$("$BT/apksigner" verify --print-certs "$APK" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+          if [ "$SHA" != "$OFFICIAL_CERT_SHA256" ]; then echo "::error::Wrong signing certificate ($SHA)"; exit 1; fi
+          VER=$("$BT/aapt2" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          mkdir -p out && cp "$APK" "out/Armusic-$VER.apk"
+          (cd out && sha256sum Armusic-*.apk | tee SHA256SUMS.txt)
+
+      - name: Remove key from runner
+        if: always()
+        run: rm -f keystore.jks keystore.properties
+
+      - name: Attach to release
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --title "Armusic ${TAG#v}" --notes "See CHANGELOG.md"
+          gh release upload "$TAG" out/Armusic-*.apk out/SHA256SUMS.txt --clobber

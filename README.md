@@ -40,7 +40,13 @@
 
 ## Download
 
-[**Armusic.apk**](release/Armusic.apk) (Android 7.0 or newer, ~1.8 MB)
+[**Armusic-2.9.apk**](apk/Armusic-2.9.apk) (Android 7.0 or newer, ~1.8 MB)
+
+From 2.9 on, Armusic updates itself: Settings → About → **Check for updates** (it also checks once a day).
+
+> **Coming from 2.8 or older:** 2.9 is signed with a new key, so Android needs one uninstall first.
+> Make a backup in Armusic (Settings → Backup), uninstall, install 2.9, then restore the backup.
+> Your music files are not touched. Every later update installs over 2.9 normally.
 
 ## Permissions, and why
 

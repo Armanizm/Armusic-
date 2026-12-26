@@ -1496,3 +1496,14 @@ F	Searching… tap to stop	در حال جستجو… برای توقف بزن
 F	Stopped. Tap to listen again	متوقف شد. برای گوش دادن دوباره بزن
 F	Stopped	متوقف شد
 F	The recognition service didn't answer in time. Try again, or use another connection or VPN.	سرویس شناسایی به‌موقع جواب نداد. دوباره امتحان کن، یا با اینترنت یا VPN دیگه‌ای.
+F	Check for updates	بررسی به‌روزرسانی
+F	Checking for updates…	در حال بررسی به‌روزرسانی…
+F	You have the latest version.	آخرین نسخه نصب است.
+F	New version: 	نسخهٔ تازه: 
+F	A new Armusic version is ready. Your library and settings stay.	نسخهٔ تازهٔ Armusic آماده است. کتابخانه و تنظیمات می‌مانند.
+F	Download & install	دریافت و نصب
+F	Later	بعداً
+F	Allow Armusic to install updates, then try again.	اجازهٔ نصب به‌روزرسانی را به Armusic بده و دوباره امتحان کن.
+F	Open settings	باز کردن تنظیمات
+F	Downloading update…	در حال دریافت به‌روزرسانی…
+F	damaged download (SHA-256 mismatch)	فایل دریافتی خراب است (SHA-256 نمی‌خواند)

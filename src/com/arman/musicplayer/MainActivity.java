@@ -309,6 +309,7 @@ public class MainActivity extends Activity implements PlayerService.Listener {
         Identify.onMatch = () -> ui.post(() -> { if (isFinishing()) return; playlistOps.loadPlaylists(); libraryScreen.filterLibrary();
                 toast("Found the full song online. It's in your Identified playlist"); });
         ui.postDelayed(this.backupIo::autoBackup, 15000);
+        ui.postDelayed(() -> { if (!isFinishing()) Updater.autoCheck(this); }, 8000);   // v2.9
         ui.postDelayed(() -> { try { if (!isFinishing() && !tasteBusy && tasteModel == null) smartMixes.withTasteRun(null, 20, null);
                 } catch (Throwable t) { AppLog.w("taste warmup", t); } }, 25000);   // v14.2: ready before he asks
         PlayerService.autoFeed = autoFeedFn;

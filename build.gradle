@@ -18,8 +18,8 @@ android {
         applicationId 'com.arman.musicplayer'
         minSdk 24
         targetSdk 36
-        versionCode 233
-        versionName '2.8'
+        versionCode 234
+        versionName '2.9'
         resourceConfigurations += ['en', 'fa']
     }
 
